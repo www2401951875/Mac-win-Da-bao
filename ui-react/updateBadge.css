@@ -1,0 +1,76 @@
+.drk-update-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 0.15s ease;
+}
+.drk-update-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+[data-theme='light'] .drk-update-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+.drk-update-btn__circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0a66d8;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(10, 102, 216, 0.4);
+  transition: filter 0.15s ease;
+}
+.drk-update-btn:hover:not(:disabled) .drk-update-btn__circle {
+  filter: brightness(1.08);
+}
+.drk-update-btn.is-downloading .drk-update-btn__circle,
+.drk-update-btn.is-applying .drk-update-btn__circle {
+  opacity: 0.85;
+}
+.drk-update-btn__icon {
+  width: 12px;
+  height: 12px;
+}
+.drk-update-btn__tooltip {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-3px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #111214;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 60;
+}
+.drk-update-btn:hover .drk-update-btn__tooltip,
+.drk-update-btn:focus-visible .drk-update-btn__tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.drk-update-btn:disabled {
+  cursor: default;
+}
+.drk-update-btn:focus-visible {
+  outline: 2px solid #ffde00;
+  outline-offset: 2px;
+}

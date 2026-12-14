@@ -1,0 +1,50 @@
+{
+  "appName": "MyApp",
+  "appId": "com.example.myapp",
+  "mutexName": "Local\\MyApp.Windows",
+  "versionFile": "app-version.json",
+  "releaseHistoryFile": "app-release-history.json",
+  "ports": {
+    "devUi": 5173,
+    "devApi": 8787,
+    "installedUi": 15173,
+    "installedApi": 18887
+  },
+  "healthCheck": {
+    "uiReadyPath": "/api/desktop-runtime",
+    "devUiReadyPath": "/api/app-version",
+    "apiReadyPath": "/api/health"
+  },
+  "startCommand": {
+    "entry": "scripts/start-studio.mjs",
+    "args": ["--no-open"]
+  },
+  "updates": {
+    "repo": "OWNER/myapp-updates",
+    "tagPrefix": "myapp-win",
+    "privateKeyPath": "~/.config/myapp/windows-update.pem",
+    "publicKeyPath": "desktop-update-pub.pem",
+    "allowedDirs": ["dist", "src", "scripts", "server", "modules", "public", "node_modules", "docs"],
+    "allowedFiles": [
+      "app-version.json",
+      "app-release-history.json",
+      "package.json",
+      "package-lock.json",
+      "index.html",
+      "vite.config.ts"
+    ],
+    "excludedPrefixes": ["public/videos/", "public/cache/"]
+  },
+  "packaging": {
+    "winExeName": "MyApp",
+    "winIcon": "app-brand.ico",
+    "macIcon": "public/logo.png",
+    "splashHtml": "templates/splash.html",
+    "macMinimumSystemVersion": "13.0",
+    "buildEnv": {
+      "VITE_API_ORIGIN": "http://127.0.0.1:18887"
+    },
+    "stagePaths": ["src", "server", "scripts", "public", "package.json", "package-lock.json", "index.html", "vite.config.ts", "app-version.json", "app-release-history.json"],
+    "keepUserFiles": [".deleted-cards.json", ".card-library-customizations.json"]
+  }
+}

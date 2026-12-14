@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+output/
+dist/
+*.exe
+*.app/
+*.pem
+desktop-kit.json
+desktop-host.json

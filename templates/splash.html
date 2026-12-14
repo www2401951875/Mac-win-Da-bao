@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Starting…</title>
+<style>
+  :root {
+    --bg: #0e0f12;
+    --panel: rgba(255, 255, 255, 0.035);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eceef2;
+    --muted: #8b92a1;
+    --accent: #3b8bff;
+    --accent-soft: rgba(59, 139, 255, 0.18);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  body {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 35%, rgba(59, 139, 255, 0.09), transparent 55%), var(--bg);
+    transition: opacity 180ms ease;
+  }
+  body.done { opacity: 0; }
+  .card {
+    width: min(440px, calc(100vw - 48px));
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.82); opacity: 0.65; }
+  }
+  .pct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .bar {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .fill {
+    height: 100%;
+    width: 12%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #246ef5, #5ca4ff);
+    transition: width 220ms ease-out;
+  }
+  .logs {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--muted);
+    min-height: 38px;
+  }
+  .logs .tag { color: #7ab3ff; margin-right: 6px; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="head">
+      <div class="badge"><span class="pulse"></span><span>正在初始化工作台</span></div>
+      <span class="pct" id="pct">12%</span>
+    </div>
+    <p class="stage" id="stage">正在启动桌面环境…</p>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="logs" id="logs"><div><span class="tag">[BOOT]</span>准备加载本地服务</div></div>
+  </main>
+<script>
+(() => {
+  const pctEl = document.getElementById('pct');
+  const stageEl = document.getElementById('stage');
+  const fillEl = document.getElementById('fill');
+  const logsEl = document.getElementById('logs');
+  let current = 12;
+  let done = false;
+
+  const setProgress = (value) => {
+    current = Math.max(current, Math.min(100, Math.round(value)));
+    pctEl.textContent = current + '%';
+    fillEl.style.width = current + '%';
+  };
+
+  window.desktopSplashUpdate = (payload = {}) => {
+    if (done) return;
+    if (payload.stage) stageEl.textContent = payload.stage;
+    if (typeof payload.progress === 'number') setProgress(payload.progress);
+    if (payload.detail) {
+      const row = document.createElement('div');
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = `[${String(payload.tag || 'BOOT').toUpperCase()}]`;
+      row.appendChild(tag);
+      row.appendChild(document.createTextNode(payload.detail));
+      logsEl.appendChild(row);
+      while (logsEl.children.length > 2) logsEl.removeChild(logsEl.firstChild);
+    }
+  };
+
+  window.desktopSplashDone = () => {
+    if (done) return;
+    done = true;
+    stageEl.textContent = '工作台已就绪，正在进入…';
+    setProgress(100);
+    setTimeout(() => document.body.classList.add('done'), 100);
+  };
+
+  window.webkit?.messageHandlers?.desktopSplash?.postMessage('ready');
+})();
+</script>
+</body>
+</html>

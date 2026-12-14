@@ -1,0 +1,115 @@
+Unicode true
+!include MUI2.nsh
+!include x64.nsh
+!include FileFunc.nsh
+Name "{{APP_NAME}}"
+OutFile "{{OUT_FILE}}"
+InstallDir "$LOCALAPPDATA\Programs\{{APP_NAME}}"
+RequestExecutionLevel user
+SetCompressor zlib
+Icon "app/{{ICO_NAME}}"
+UninstallIcon "app/{{ICO_NAME}}"
+VIProductVersion "{{VERSION}}.0"
+VIAddVersionKey "ProductName" "{{APP_NAME}}"
+VIAddVersionKey "FileDescription" "{{APP_NAME}} 安装程序"
+VIAddVersionKey "FileVersion" "{{VERSION}}"
+VIAddVersionKey "LegalCopyright" "{{APP_NAME}}"
+!define MUI_ICON "app/{{ICO_NAME}}"
+!define MUI_UNICON "app/{{ICO_NAME}}"
+!define MUI_WELCOMEPAGE_TEXT "安装 {{APP_NAME}} {{VERSION}}，适用于 64 位 Windows。$\r$\n$\r$\n如果电脑缺少 Microsoft Edge WebView2，安装时需要联网下载。"
+Var ExistingInstall
+!insertmacro MUI_PAGE_WELCOME
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipExistingInstallDirectory
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\{{EXE_NAME}}.exe"
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "SimpChinese"
+!define WV "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+!define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\{{APP_NAME}}"
+!macro CheckRunning
+  System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "{{MUTEX_NAME}}") p.r0'
+  ${If} $0 != 0
+    System::Call 'kernel32::CloseHandle(p r0)'
+    MessageBox MB_OK|MB_ICONEXCLAMATION "请先退出 {{APP_NAME}} 再继续。" /SD IDOK
+    Abort
+  ${EndIf}
+!macroend
+Function FindExistingInstall
+  ReadRegStr $3 HKCU "${ARP}" "InstallLocation"
+  ${If} $3 == ""
+    ReadRegStr $4 HKCU "${ARP}" "DisplayIcon"
+    ${If} $4 == ""
+      Return
+    ${EndIf}
+    ${GetParent} "$4" $3
+  ${EndIf}
+  ${If} $3 != ""
+    IfFileExists "$3\{{EXE_NAME}}.exe" 0 done
+    IfFileExists "$3\Uninstall.exe" 0 done
+    StrCpy $INSTDIR "$3"
+    StrCpy $ExistingInstall "1"
+  ${EndIf}
+  done:
+FunctionEnd
+Function SkipExistingInstallDirectory
+  ${If} $ExistingInstall == "1"
+    Abort
+  ${EndIf}
+FunctionEnd
+Function .onInit
+  Call FindExistingInstall
+  ${IfNot} ${RunningX64}
+    MessageBox MB_OK "请使用 64 位 Windows。" /SD IDOK
+    Abort
+  ${EndIf}
+  !insertmacro CheckRunning
+FunctionEnd
+Function un.onInit
+  !insertmacro CheckRunning
+FunctionEnd
+Function DetectWebView
+  ReadRegStr $1 HKLM "${WV}" "pv"
+  StrCmp $1 "0.0.0.0" 0 +2
+  StrCpy $1 ""
+  StrCmp $1 "" 0 done
+  ReadRegStr $1 HKCU "${WV}" "pv"
+  StrCmp $1 "0.0.0.0" 0 done
+  StrCpy $1 ""
+  done:
+FunctionEnd
+Section
+  Call DetectWebView
+  ${If} $1 == ""
+    InitPluginsDir
+    SetOutPath "$PLUGINSDIR"
+    File "wv.exe"
+    ExecWait '"$PLUGINSDIR\wv.exe" /silent /install' $0
+    Call DetectWebView
+    ${If} $1 == ""
+      MessageBox MB_OK|MB_ICONSTOP "请联网安装 Microsoft Edge WebView2 后重试。" /SD IDOK
+      Abort
+    ${EndIf}
+  ${EndIf}
+  SetOverwrite on
+  !include "install.nsh"
+  SetOutPath "$INSTDIR"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  WriteRegStr HKCU "${ARP}" "DisplayName" "{{APP_NAME}}"
+  WriteRegStr HKCU "${ARP}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${ARP}" "DisplayVersion" "{{VERSION}}"
+  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\{{ICO_NAME}}"
+  WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  CreateShortcut "$DESKTOP\{{APP_NAME}}.lnk" "$INSTDIR\{{EXE_NAME}}.exe" "" "$INSTDIR\{{ICO_NAME}}"
+  CreateShortcut "$SMPROGRAMS\{{APP_NAME}}.lnk" "$INSTDIR\{{EXE_NAME}}.exe" "" "$INSTDIR\{{ICO_NAME}}"
+SectionEnd
+Section "Uninstall"
+  Delete "$DESKTOP\{{APP_NAME}}.lnk"
+  Delete "$SMPROGRAMS\{{APP_NAME}}.lnk"
+  DeleteRegKey HKCU "${ARP}"
+  !include "uninstall.nsh"
+  Delete "$INSTDIR\Uninstall.exe"
+  RMDir "$INSTDIR"
+SectionEnd
